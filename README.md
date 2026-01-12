@@ -1,68 +1,85 @@
-# Lightweight Recursive Visual Reasoning Model (TRM-style)
+# Lightweight Recursive Visual Counting Model
 
-This small repository presents a **lightweight recursive visual reasoning model** inspired by **Tiny Recursive Models (TRM)**. The project explores how **structured scene decomposition and parameter reuse** can outperform flat convolutional baselines for visual counting tasks, while keeping the model compact and interpretable.
+This project explores a simple idea for **counting objects in images** using a **recursive approach**, instead of relying only on a single large CNN.
+in other words, **lightweight recursive visual reasoning model** inspired by **Tiny Recursive Models (TRM)**. The project explores how **structured scene decomposition and parameter reuse** can outperform a flat convolutional baseline for visual counting tasks, while keeping the model compact.
 
-Instead of relying on large networks, the model recursively decomposes an image into spatial quadrants and applies the **same small neural network** to each region, aggregating local predictions to form a global count.
 
----
+The main goal is to compare:
+- a **normal CNN** that looks at the full image at once, and
+- a **recursive model** that breaks the image into parts, counts locally, and adds the results.
 
-## Motivation
-
-Visual counting is a task that requires **global reasoning** rather than purely local pattern recognition. Standard CNNs struggle with this when objects overlap or vary spatially.
-
-This project investigates the hypothesis that:
-> **Recursive structure and parameter sharing can enable effective visual reasoning without large models.**
-
-This aligns with the philosophy behind **Tiny Recursive Models**, where *structure replaces scale*.
+Even with a very small model, the recursive approach works surprisingly well.
 
 ---
 
-## Method Overview
+## What is the idea?
 
-### Key Ideas
-- **Hierarchical scene decomposition**: Images are split into spatial quadrants.
-- **Parameter reuse**: The same compact CNN is applied to all regions.
-- **Recursive aggregation**: Local predictions are summed to produce the global count.
-- **Aligned supervision**: Patch-level labels are derived directly from pixel-level ground truth.
+Instead of asking:
+> “How many objects are in this image?”
 
-### Model Design
-- A lightweight CNN predicts object counts for each quadrant.
-- Predictions are aggregated in a single-level recursive manner.
-- The approach avoids over-parameterization while retaining reasoning capability.
+We ask:
+> “How many objects are in each part of the image?”
+
+The image is split into **four quadrants**, the same small model is applied to each quadrant, and the predictions are **added together** to get the final count.
+
+This makes the model easier to understand and reduces the need for a large network.
+
+---
+
+## Models Used
+
+### 1. Baseline CNN
+- A regular CNN that looks at the **whole image**
+- Directly predicts the exact object count (`0–5`)
+- No splitting or recursion
+
+### 2. Recursive Model
+- Splits the image into **four parts**
+- Uses the **same small CNN** for each part
+- Each part predicts `0`, `1`, or `2+` objects
+- Final count is obtained by summing local predictions
 
 ---
 
 ## Dataset
 
-- **Synthetic visual counting dataset**
-- Images of size `64×64`
-- Objects represented as small square blobs
-- Ground truth counts range from 1 to 5
-- Dataset is generated programmatically for full control and interpretability
+- Synthetic dataset generated using code
+- Image size: `64 × 64`
+- Objects are small square blocks
+- Number of objects per image: `0–5`
+- Patch-level labels are computed directly from pixels
+
+Since the data is synthetic, everything is fully controlled and easy to debug.
 
 ---
 
 ## Results
 
-| Metric | Value |
-|------|------|
-| Mean Absolute Error (MAE) | **0.38** |
-| Accuracy within ±1 | **97%** |
+### Comparison Between Models
 
-These results demonstrate that a **recursive, structured model** can achieve strong performance using significantly fewer parameters than flat CNN baselines.
+| Model | MAE | Accuracy (±1) |
+|------|-----|---------------|
+| Baseline CNN | ~2.09 | ~43% |
+| Recursive Model | ~**0.41** | ~**95%** |
 
----
+### What this means
 
-## Why This Matters
-
-- Shows how **recursive reasoning** improves counting performance
-- Demonstrates the importance of **matching training supervision with inference structure**
-- Provides a clean, interpretable example of **TRM-style modeling**
-- Serves as a foundation for extending recursive models to more complex visual reasoning tasks
+- The normal CNN struggles to count correctly, even though it has more parameters.
+- The recursive model gives much better results by **breaking the problem into smaller pieces**.
+- Being off by at most one object happens in ~**95% of test images** for the recursive model.
 
 ---
 
-## Tech Stack
+## Why this is interesting
+
+- Shows that **structure can matter more than model size**
+- Recursive reasoning helps with counting tasks
+- Easier to understand compared to a large CNN
+- Good starting point for more complex visual reasoning problems
+
+---
+
+## Tools Used
 
 - Python
 - PyTorch
@@ -71,34 +88,3 @@ These results demonstrate that a **recursive, structured model** can achieve str
 - Jupyter Notebook
 
 ---
-<!--
-## Project Status
-
-✅ Completed  
-This project is intended as a **research-oriented mini-project** and a proof-of-concept exploration of lightweight recursive visual reasoning.
-
----
--->
-## Future Work
-
-- Extend recursion depth adaptively
-- Apply the model to compositional reasoning tasks
-- Evaluate on structured benchmarks such as CLEVR
-- Explore integration with vision-language models
-
----
-<!--
-## Author
-
-**Jevin Makwana**  
-M.Tech (Computational & Data Science)  
-Indian Institute of Science (IISc), Bangalore
-
----
--->
-
-<!--
-## Acknowledgements
-
-This work is inspired by the ideas behind **Tiny Recursive Models (TRM)** and ongoing research in efficient and structured visual reasoning.
--->
